@@ -44,7 +44,10 @@ const fileInput = document.querySelector(
 
 // This is a FileList object
 const uploadedFiles = fileInput.files;
-const 
+// This is a File array
+const files = Array.prototype.slice.call(
+  uploadedFiles
+);
 ```
 
 In order to maximize performance, browsers do not make it possible to immediately access the raw file data from JavaScript. You must read it first either with [file.arrayBuffer()](https://developer.mozilla.org/en-US/docs/Web/API/Blob/arrayBuffer) (only supported by modern browsers and not automatically polyfilled) or [FileReader](https://developer.mozilla.org/en-US/docs/Web/API/FileReader). If you can use arrayBuffer() (i.e. you don't need to support older browsers), your life is easy:
