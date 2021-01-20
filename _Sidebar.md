@@ -1,0 +1,1 @@
+If you don't understand something here, don't hesitate to [open an issue](https://github.com/101arrowz/fflate/issues), [create a discussion](https://github.com/101arrowz/fflate/discussions), or [email me directly](mailto:arjunbarrett@gmail.com).
