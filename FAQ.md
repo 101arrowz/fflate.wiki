@@ -70,6 +70,36 @@ for (const file of files) {
 fflate.zip(zippable, (err, dat) => ...);
 ```
 
+You'd probably be able to reduce memory usage or handle multi-gigabyte files by using the streaming API:
+```js
+const myFile = files[0];
+const fileStream = myFile.stream();
+const reader = fileStream().getReader();
+// This can be any fflate stream, just tweak the ReadableStream logic
+const fflateStream = new fflate.AsyncGzip();
+const outStream = new ReadableStream({
+  start(controller) {
+    fflateStream.ondata = (err, chunk, final) => {
+      if (err) outStream.error(err);
+      else { 
+        controller.enqueue(chunk);
+        if (final) controller.close();
+      }
+    }
+  }
+});
+const read = async () => {
+  const { done, value } = await reader.read();
+  if (done) {
+    fflateStream.push(new Uint8Array(), true);
+    return;
+  }
+  fflateStream.push(value);
+  read();
+};
+read();
+```
+
 If you want to use `FileReader` but don't know how, you'll need to take a look at how this was done in [the demo](https://github.com/101arrowz/fflate/blob/master/demo/components/code-box/index.tsx#L23-L87) or [this discussion](https://github.com/101arrowz/fflate/discussions/20).
 
 ## `require('worker_threads')` is appearing in my browser builds
