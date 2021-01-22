@@ -1,4 +1,4 @@
-If you are only planning to support modern browsers, you can enjoy the benefits of [ES Modules](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Modules) without build tooling. This guide will be a walkthrough for building a simple ZIP creation website. We'll start by creating an HTML file to display our `<input />` element with which we will be receiving our files.
+If you are only planning to support modern browsers, you can enjoy the benefits of [ES Modules](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Modules) without build tooling. This guide will be a walkthrough for building a simple ZIP creation website. We'll start by creating an HTML file to display an `<input>` element, with which we will be receiving our files.
 
 In `index.html`, add the following:
 ```html
