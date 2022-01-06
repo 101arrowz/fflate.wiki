@@ -34,11 +34,18 @@ import * as fflate from 'https://cdn.skypack.dev/fflate';
 This imports `fflate` from [Skypack](https://www.skypack.dev/), a CDN designed for ES Modules. This import is not suitable for production because it may use any version of `fflate`, which could cause your application to break in the future. Moreover, the files it serves are unminified. Therefore, once you're ready to deploy your app, make sure to change this import to this:
 
 ```js
-// Replace x.y.z with your version, e.g. 0.6.0
+// Replace x.y.z with your version, e.g. 0.7.2
 import * as fflate from 'https://cdn.skypack.dev/fflate@x.y.z?min';
 ```
 
 Since Skypack does not support tree shaking, importing everything at once is no different from importing just what you need; there is no difference in bundle size. Unfortunately, you'll often download more than you need for this reason, but the bundle size for the entire build is 28kB minified and 10kB minified + gzipped. Therefore, on average, you'll still only be downloading 10kB because of `fflate`. However, it's for this reason I highly recommend build tooling if possible; the bundle size reduces to 11kB minified or 5kB minified + gzipped.
+
+You'll also need the excellent [StreamSaver](https://github.com/jimmywarting/StreamSaver.js) library because for some reason it's not possible to download a `ReadableStream` natively in the browser.
+
+```js
+// Replace x.y.z with your version, e.g. 2.0.5
+import streamSaver from 'https://cdn.skypack.dev/streamsaver@x.y.z?min';
+```
 
 Now, we will add our file input handler.
 
@@ -60,11 +67,10 @@ const handleFiles = fileArray => {
   const zip = new fflate.Zip();
   // Convert fflate stream to ReadableStream
   const zipReadableStream = fflToRS(zip);
+  // Allow the user to download while the stream is still receiving data
+  addDownloadButton(zipReadableStream, `fflate-zip-${fileArray[0].name}.zip`);
   for (const file of fileArray) addFileToZip(file, zip);
   zip.end();
-  // Convert to Response to download the ZIP
-  const zipResponse = new Response(zipReadableStream);
-  addDownloadButton(zipResponse, `fflate-zip-${fileArray[0].name}.zip`);
 }
 ```
 
@@ -153,28 +159,17 @@ This one is pretty complex. First, it determines which type of ZIP stream to use
 
 Finally, `addDownloadButton` adds a button to download the ZIP file that the app creates.
 ```js
-const addDownloadButton = async (response, filename) => {
-  // Convert Response to Blob to be downloaded
-  const blob = await response.blob();
-  const downloadURL = URL.createObjectURL(blob);
-
-  // This link can be clicked to download the file
-  const downloadLink = document.createElement('a');
-  downloadLink.href = downloadURL;
-  downloadLink.download = filename;
-
-  // This button will be rendered
+const addDownloadButton = (stream, filename) => {
   const downloadButton = document.createElement('button');
   downloadButton.textContent = `Download ${filename}`;
-  // Make the button download the file
   downloadButton.addEventListener('click', event => {
-    downloadLink.click();
+    // The download will stream and have progress
+    stream.pipeTo(streamSaver.createWriteStream(filename));
+    // You can't read a ReadableStream than once
+    zipDownloadList.removeChild(downloadElement);
   });
-
-  // This will be added to the list
   const downloadElement = document.createElement('li');
   downloadElement.appendChild(downloadButton);
-  // Add the list element to the document
   zipDownloadList.appendChild(downloadElement);
 }
 ```
@@ -207,8 +202,10 @@ That's all! You can expand these sections for copy-paste-friendly code.
 <summary>Final script</summary>
 
 ```js
-// Replace x.y.z with your version, e.g. 0.6.0
-import * as fflate from 'https://cdn.skypack.dev/fflate@x.y.z?min';
+// Replace imports with the current versions if you wish
+import * as fflate from 'https://cdn.skypack.dev/fflate@0.7.2?min';
+import streamSaver from 'https://cdn.skypack.dev/streamsaver@2.0.5?min';
+
 const fileInput = document.getElementById('file-input');
 const zipDownloadList = document.getElementById('zip-download-list');
 
@@ -221,10 +218,9 @@ fileInput.addEventListener('input', event => {
 const handleFiles = fileArray => {
   const zip = new fflate.Zip();
   const zipReadableStream = fflToRS(zip);
+  addDownloadButton(zipReadableStream, `fflate-zip-${fileArray[0].name}.zip`);
   for (const file of fileArray) addFileToZip(file, zip);
   zip.end();
-  const zipResponse = new Response(zipReadableStream);
-  addDownloadButton(zipResponse, `fflate-zip-${fileArray[0].name}.zip`);
 }
 
 const fflToRS = fflateStream =>
@@ -272,16 +268,12 @@ const addFileToZip = async (file, zip) => {
   }
 }
 
-const addDownloadButton = async (response, filename) => {
-  const blob = await response.blob();
-  const downloadURL = URL.createObjectURL(blob);
-  const downloadLink = document.createElement('a');
-  downloadLink.href = downloadURL;
-  downloadLink.download = filename;
+const addDownloadButton = (stream, filename) => {
   const downloadButton = document.createElement('button');
   downloadButton.textContent = `Download ${filename}`;
   downloadButton.addEventListener('click', event => {
-    downloadLink.click();
+    stream.pipeTo(streamSaver.createWriteStream(filename));
+    zipDownloadList.removeChild(downloadElement);
   });
   const downloadElement = document.createElement('li');
   downloadElement.appendChild(downloadButton);
