@@ -54,7 +54,7 @@ In order to maximize performance, browsers do not make it possible to immediatel
 
 ```js
 const myFile = files[0];
-const u8File = await myFile.arrayBuffer();
+const u8File = new Uint8Array(await myFile.arrayBuffer());
 // Now the single file compression methods work
 fflate.gzip(u8File, (err, dat) => ...);
 
@@ -65,7 +65,7 @@ for (const file of files) {
     // If you want the ZIP to include directories, use
     // file.webkitRelativePath
     file.webkitRelativePath || file.name
-  ] = await file.arrayBuffer();
+  ] = new Uint8Array(await file.arrayBuffer());
 }
 fflate.zip(zippable, (err, dat) => ...);
 ```
