@@ -1,9 +1,3 @@
-## What about the [Compression Streams API](https://developer.mozilla.org/en-US/docs/Web/API/Compression_Streams_API)?
-
-This API is only available in Chromium-based web browsers as of late 2022. However, I've made [a polyfill based on `fflate`](https://github.com/101arrowz/compression-streams-polyfill) if you'd like to use it anyway.
-
-It is important to note that `CompressionStream` and `DecompressionStream` are slightly slower than `fflate` in many cases due to overheads caused by Web Streams. You can avoid these overheads by using a native Web Stream source (e.g. `File.prototype.stream()`) instead of manually pushing chunks. Even in this case, the `fflate`-based polyfill is nearly as fast as the native implementation.
-
 ## Why doesn't `fflate` use `Promise` for its asynchronous API?
 Promise is an [ES6 addition](https://caniuse.com/promises). Because `fflate` aims to support ancient browsers without the bloat of a polyfill, Promises weren't an option. However, if you like using them or want a clean `async`/`await` experience, it's trivially easy to extend `fflate` with Promise or [thenable](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Operators/await#Thenable_objects) support yourself:
 ```js
@@ -107,6 +101,12 @@ read();
 ```
 
 If you want to use `FileReader` but don't know how, you'll need to take a look at how this was done in [the demo](https://github.com/101arrowz/fflate/blob/master/demo/components/code-box/index.tsx#L23-L87) or [this discussion](https://github.com/101arrowz/fflate/discussions/20).
+
+## What about the [Compression Streams API](https://developer.mozilla.org/en-US/docs/Web/API/Compression_Streams_API)?
+
+This API is only available in Chromium-based web browsers as of late 2022. However, I've made [a polyfill based on `fflate`](https://github.com/101arrowz/compression-streams-polyfill) if you'd like to use it anyway.
+
+It is important to note that `CompressionStream` and `DecompressionStream` are slightly slower than `fflate` in many cases due to overheads caused by Web Streams. You can avoid these overheads by using a native Web Stream source (e.g. `File.prototype.stream()`) instead of manually pushing chunks. Even in this case, the `fflate`-based polyfill is nearly as fast as the native implementation.
 
 ## `require('worker_threads')` is appearing in my browser builds
 If you see `require('worker_threads')` in any code bundled for the browser, your bundler probably didn't resolve the `browser` field of `package.json`. You can enable it (e.g. [for Rollup](https://github.com/rollup/plugins/tree/master/packages/node-resolve#browser)) or you can manually import the ESM version at `fflate/browser`. If for some reason you're getting the browser variant and want to force the Node version, import `fflate/node`. The API for both imports is identical to the original API described in the docs.
