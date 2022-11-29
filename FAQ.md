@@ -1,3 +1,9 @@
+## What about the [Compression Streams API](https://developer.mozilla.org/en-US/docs/Web/API/Compression_Streams_API)?
+
+This API is only available in Chromium browsers as of late 2022. However, [a polyfill based on `fflate`](https://github.com/101arrowz/compression-streams-polyfill) is available for modern browsers.
+
+It is also important to note that `CompressionStream` and `DecompressionStream` actually tend to be slightly slower than `fflate` in many cases due to overheads caused by Web Streams.
+
 ## Why doesn't `fflate` use `Promise` for its asynchronous API?
 Promise is an [ES6 addition](https://caniuse.com/promises). Because `fflate` aims to support ancient browsers without the bloat of a polyfill, Promises weren't an option. However, if you like using them or want a clean `async`/`await` experience, it's trivially easy to extend `fflate` with Promise or [thenable](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Operators/await#Thenable_objects) support yourself:
 ```js
