@@ -104,6 +104,8 @@ const fflToRS = fflateStream =>
 
 We can create a `ReadableStream` with a custom controller, which allows us to push data to the stream whenever data is received from `fflate`, throw an error whenever `fflate` has an error, and save resources by cancelling any running compression operations if the user cancels the download. If you want to adapt this for a stream with a different `ondata` handler, [the MDN docs](https://developer.mozilla.org/en-US/docs/Web/API/ReadableStream/ReadableStream) may help.
 
+> *Note that this simple implementation does not support backpressure. Refer to [the demo code](https://github.com/101arrowz/fflate/tree/master/demo/components/code-box/stream-adapter.ts) for a more robust bridge.*
+
 Next, we'll write `addFileToZip`, which will stream files into our ZIP archive creator.
 ```js
 const incompressibleTypes = new Set([
